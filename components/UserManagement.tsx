@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { format } from 'date-fns'
 
 interface User {
@@ -105,21 +104,24 @@ export default function UserManagement() {
     }
 
     setIsProcessing(true)
-    const supabase = createClient()
 
     try {
-      const { error } = await supabase
-        .from('users')
-        .update({ role: newRole } as never)
-        .eq('id', userId)
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole }),
+      })
 
-      if (error) throw error
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.error || 'Failed to update user role')
+      }
 
       alert('User role updated successfully!')
       loadUsers()
     } catch (error) {
       console.error('Error updating role:', error)
-      alert('Error updating user role. Please try again.')
+      alert(`Error updating user role: ${error instanceof Error ? error.message : 'Please try again.'}`)
     } finally {
       setIsProcessing(false)
     }
