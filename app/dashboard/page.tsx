@@ -5,7 +5,7 @@ import { format } from 'date-fns'
 import LogoutButton from '@/components/LogoutButton'
 import DuplicateManagerWrapper from '@/components/DuplicateManagerWrapper'
 import DashboardClient from './DashboardClient'
-import { getPlacementLabel } from '@/lib/dashboardStats'
+import { getPlacementLabel, countServiceInteractions } from '@/lib/dashboardStats'
 
 // Disable caching for this page - always fetch fresh data
 export const dynamic = 'force-dynamic'
@@ -144,6 +144,7 @@ export default async function DashboardPage({
     sexual_orientation?: string | null
     how_came_to_vista?: string | null
     time_in_vista?: string | null
+    preferred_language?: string | null
   }
 
   type EncounterData = {
@@ -277,7 +278,8 @@ export default async function DashboardPage({
   // Calculate metrics
   const metrics = {
     unduplicatedIndividuals: filteredPersons.length,
-    totalInteractions: filteredEncounters.length,
+    totalInteractions: filteredEncounters.reduce((sum, e) => sum + countServiceInteractions(e), 0),
+    totalEncounters: filteredEncounters.length,
     matDetoxReferrals: filteredEncounters.filter(e => e.mat_referral || e.detox_referral).length,
     coOccurringConditions: filteredEncounters.filter(e => e.co_occurring_mh_sud).length,
     fentanylTestStrips: filteredEncounters.reduce((sum, e) => sum + (e.fentanyl_test_strips_count || 0), 0),
@@ -330,6 +332,11 @@ export default async function DashboardPage({
     byEthnicity: filteredPersons.reduce((acc, p) => {
       const ethnicity = p.ethnicity || 'Unknown'
       acc[ethnicity] = (acc[ethnicity] || 0) + 1
+      return acc
+    }, {} as Record<string, number>),
+    byLanguage: filteredPersons.reduce((acc, p) => {
+      const language = p.preferred_language || 'Not specified'
+      acc[language] = (acc[language] || 0) + 1
       return acc
     }, {} as Record<string, number>),
     veterans: filteredPersons.filter(p => p.veteran_status).length,
@@ -553,6 +560,7 @@ export default async function DashboardPage({
             income_amount: p.income_amount,
             how_came_to_vista: p.how_came_to_vista,
             time_in_vista: p.time_in_vista,
+            preferred_language: p.preferred_language,
           }))}
           allEncounters={allEncounters.map(e => ({
             id: e.id,

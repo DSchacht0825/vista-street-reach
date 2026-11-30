@@ -10,6 +10,7 @@ import {
   GENDER_OPTIONS,
   ETHNICITY_OPTIONS,
   RACE_OPTIONS,
+  LANGUAGE_OPTIONS,
   DISABILITY_TYPES,
   REFERRAL_SOURCES,
   TIME_HOMELESS_OPTIONS,
@@ -439,6 +440,26 @@ export default function EditIntakeForm({ person }: EditIntakeFormProps) {
             </select>
             {errors.ethnicity && (
               <p className="text-red-500 text-sm mt-1">{errors.ethnicity.message}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Preferred Language <span className="text-red-500">*</span>
+            </label>
+            <select
+              {...register('preferred_language')}
+              className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-base"
+            >
+              <option value="" disabled>Select language...</option>
+              {LANGUAGE_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            {errors.preferred_language && (
+              <p className="text-red-500 text-sm mt-1">{errors.preferred_language.message}</p>
             )}
           </div>
 

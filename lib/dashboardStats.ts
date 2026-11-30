@@ -14,6 +14,7 @@ export interface StatsPerson {
   income_amount?: number | null
   how_came_to_vista?: string | null
   time_in_vista?: string | null
+  preferred_language?: string | null
   exit_date?: string | null
 }
 
@@ -43,6 +44,40 @@ export interface StatsEncounter {
   high_utilizer_contact?: boolean
   support_services?: string[] | null
   service_types?: string[] | null
+}
+
+// Service interactions = every service delivered on an encounter, not the number of
+// encounters. One visit with transportation + harm reduction + "no shelter available"
+// counts as 3. An encounter with nothing recorded still counts as 1.
+// Shared by the dashboard and the Custom Report Builder so the two always agree.
+export function countServiceInteractions(e: {
+  service_types?: string[] | null
+  support_services?: string[] | null
+  transportation_provided?: boolean
+  shower_trailer?: boolean
+  mat_referral?: boolean
+  detox_referral?: boolean
+  co_occurring_mh_sud?: boolean
+  harm_reduction_education?: boolean
+  placement_made?: boolean
+  high_utilizer_contact?: boolean
+  naloxone_distributed?: boolean
+  shelter_unavailable?: boolean
+  fentanyl_test_strips_count?: number | null
+}): number {
+  let count = (e.service_types?.length || 0) + (e.support_services?.length || 0)
+  if (e.transportation_provided) count++
+  if (e.shower_trailer) count++
+  if (e.mat_referral) count++
+  if (e.detox_referral) count++
+  if (e.co_occurring_mh_sud) count++
+  if (e.harm_reduction_education) count++
+  if (e.placement_made) count++
+  if (e.high_utilizer_contact) count++
+  if (e.naloxone_distributed) count++
+  if (e.shelter_unavailable) count++
+  if (e.fentanyl_test_strips_count && e.fentanyl_test_strips_count > 0) count++
+  return count > 0 ? count : 1
 }
 
 // Label for where a placement happened: the typed label when the location is "Other"
@@ -120,7 +155,8 @@ export function computeDashboardStats<P extends StatsPerson, E extends StatsEnco
 
   const metrics = {
     unduplicatedIndividuals: filteredPersons.length,
-    totalInteractions: enc.length,
+    totalInteractions: enc.reduce((sum, e) => sum + countServiceInteractions(e), 0),
+    totalEncounters: enc.length,
     matDetoxReferrals: enc.filter(e => e.mat_referral || e.detox_referral).length,
     coOccurringConditions: enc.filter(e => e.co_occurring_mh_sud).length,
     fentanylTestStrips: enc.reduce((sum, e) => sum + (e.fentanyl_test_strips_count || 0), 0),
@@ -159,6 +195,7 @@ export function computeDashboardStats<P extends StatsPerson, E extends StatsEnco
     byGender: count(filteredPersons, p => p.gender || 'Unknown'),
     byRace: count(filteredPersons, p => p.race || 'Unknown'),
     byEthnicity: count(filteredPersons, p => p.ethnicity || 'Unknown'),
+    byLanguage: count(filteredPersons, p => p.preferred_language || 'Not specified'),
     veterans: filteredPersons.filter(p => p.veteran_status).length,
     chronicallyHomeless: filteredPersons.filter(p => p.chronic_homeless).length,
     withPhone: filteredPersons.filter(p => p.phone_number).length,

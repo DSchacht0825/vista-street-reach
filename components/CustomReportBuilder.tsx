@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { exportToCSV } from '@/lib/utils/export-csv'
 import { EXIT_DESTINATIONS } from '@/lib/schemas/exit-schema'
 import { OUTREACH_WORKERS } from '@/lib/schemas/encounter-schema'
+import { countServiceInteractions } from '@/lib/dashboardStats'
 
 interface Person {
   id: string  // UUID from database
@@ -59,6 +60,7 @@ interface Encounter {
   refused_shelter?: boolean
   refused_services?: boolean
   shelter_unavailable?: boolean
+  naloxone_distributed?: boolean
   high_utilizer_contact?: boolean
   case_management_notes?: string | null
   support_services?: string[]
@@ -336,25 +338,7 @@ export default function CustomReportBuilder({
 
       // Count total interactions = sum of all services provided across all encounters
       // Each service type, support service, and boolean service counts as 1 interaction
-      const totalInteractions = filteredEncounters.reduce((sum, e) => {
-        let count = 0
-        // Count service_types (multi-select interaction types)
-        count += (e.service_types?.length || 0)
-        // Count support_services (multi-select)
-        count += (e.support_services?.length || 0)
-        // Count boolean service fields
-        if (e.transportation_provided) count++
-        if (e.shower_trailer) count++
-        if (e.mat_referral) count++
-        if (e.detox_referral) count++
-        if (e.co_occurring_mh_sud) count++
-        if (e.harm_reduction_education) count++
-        if (e.placement_made) count++
-        if (e.high_utilizer_contact) count++
-        if (e.fentanyl_test_strips_count && e.fentanyl_test_strips_count > 0) count++
-        // If no services recorded, count the encounter itself as 1 interaction
-        return sum + (count > 0 ? count : 1)
-      }, 0)
+      const totalInteractions = filteredEncounters.reduce((sum, e) => sum + countServiceInteractions(e), 0)
 
       // Also keep track of encounter count for reference
       const totalEncounters = filteredEncounters.length

@@ -38,6 +38,7 @@ interface Person {
   income_amount?: number | null
   how_came_to_vista?: string | null
   time_in_vista?: string | null
+  preferred_language?: string | null
 }
 
 interface Encounter {
@@ -114,6 +115,7 @@ interface DashboardClientProps {
   metrics: {
     unduplicatedIndividuals: number
     totalInteractions: number
+    totalEncounters: number
     matDetoxReferrals: number
     coOccurringConditions: number
     fentanylTestStrips: number
@@ -145,6 +147,7 @@ interface DashboardClientProps {
     byGender: Record<string, number>
     byRace: Record<string, number>
     byEthnicity: Record<string, number>
+    byLanguage: Record<string, number>
     veterans: number
     chronicallyHomeless: number
     withPhone: number
@@ -424,7 +427,7 @@ export default function DashboardClient({
           <div className="bg-white rounded-lg p-4 shadow text-center">
             <p className="text-3xl font-bold text-green-600">{metrics.totalInteractions}</p>
             <p className="text-sm text-gray-600 mt-1">Service Interactions</p>
-            <p className="text-xs text-gray-500">Total encounters</p>
+            <p className="text-xs text-gray-500">Across {metrics.totalEncounters} encounters</p>
           </div>
 
           <div className="bg-white rounded-lg p-4 shadow text-center">
@@ -744,12 +747,12 @@ export default function DashboardClient({
             <p className="text-sm text-gray-500 mb-1">
               A single interaction can carry more than one type (e.g. a case management
               visit that also included transportation), so the counts below add up to more
-              than the total interaction count.
+              than the total encounter count.
             </p>
             <p className="text-sm text-gray-500 mb-4">
-              What does reconcile to {metrics.totalInteractions.toLocaleString()} total interactions:{' '}
+              What does reconcile to {metrics.totalEncounters.toLocaleString()} total encounters:{' '}
               <span className="font-medium text-gray-700">
-                {(metrics.totalInteractions - (serviceTypeBreakdown['Not categorized'] || 0)).toLocaleString()}
+                {(metrics.totalEncounters - (serviceTypeBreakdown['Not categorized'] || 0)).toLocaleString()}
               </span>{' '}
               have at least one type recorded, and{' '}
               <span className="font-medium text-gray-700">
@@ -780,7 +783,7 @@ export default function DashboardClient({
       <ProgramExitsSection persons={filteredPersons} />
 
       {/* Demographics Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
         <div className="bg-white rounded-lg shadow p-6">
           <h3 className="text-lg font-semibold mb-4">Gender Distribution</h3>
           <dl className="space-y-2">
@@ -809,6 +812,25 @@ export default function DashboardClient({
               .map(([race, count]) => (
                 <div key={race} className="flex justify-between items-center">
                   <dt className="text-gray-600">{race}</dt>
+                  <dd className="font-medium">
+                    {count}{' '}
+                    <span className="text-gray-400 text-sm">
+                      ({Math.round((count / filteredPersons.length) * 100)}%)
+                    </span>
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <h3 className="text-lg font-semibold mb-4">Preferred Language</h3>
+          <dl className="space-y-2">
+            {Object.entries(demographics.byLanguage)
+              .sort(([, a], [, b]) => b - a)
+              .map(([language, count]) => (
+                <div key={language} className="flex justify-between items-center">
+                  <dt className={language === 'Not specified' ? 'text-gray-400' : 'text-gray-600'}>{language}</dt>
                   <dd className="font-medium">
                     {count}{' '}
                     <span className="text-gray-400 text-sm">

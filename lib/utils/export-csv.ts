@@ -8,6 +8,7 @@ interface Person {
   gender: string
   race: string
   ethnicity: string
+  preferred_language?: string | null
   living_situation: string
   length_of_time_homeless?: string | null
   veteran_status: boolean
@@ -113,6 +114,7 @@ export function formatDataForExport(
     'Gender': p.gender,
     'Race': p.race,
     'Ethnicity': p.ethnicity,
+    'Preferred Language': p.preferred_language || '',
     'Living Situation': p.living_situation,
     'Length Homeless': p.length_of_time_homeless || '',
     'Veteran': p.veteran_status ? 'Yes' : 'No',

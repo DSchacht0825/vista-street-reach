@@ -31,7 +31,7 @@ export const intakeFormSchema = z.object({
   date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format').or(z.literal('')).optional().nullable(),
   race: z.string().min(1, 'Race is required'),
   sexual_orientation: z.string().optional().nullable(),
-  preferred_language: z.string().optional().nullable(),
+  preferred_language: z.string().min(1, 'Preferred language is required'),
 
   // Status Information (checkboxes: unchecked is a real "No", not "unknown")
   veteran_status: z.boolean().optional().default(false),
@@ -219,4 +219,16 @@ export const TIME_IN_VISTA_OPTIONS = [
   '5-10 years',
   'More than 10 years',
   'Unknown',
+] as const
+
+export const LANGUAGE_OPTIONS = [
+  'English',
+  'Spanish',
+  'English & Spanish (Bilingual)',
+  'Vietnamese',
+  'Tagalog',
+  'Arabic',
+  'Mixteco',
+  'American Sign Language (ASL)',
+  'Other',
 ] as const
