@@ -43,3 +43,4 @@ public/*.xlsx
 scripts/gender-backup-*.json
 supabase/.temp/
 scripts/placements-backup-*.json
+.vercel

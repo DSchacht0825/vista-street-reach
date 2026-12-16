@@ -32,6 +32,11 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  // City GIS feed: authenticated by its own key, not a user session
+  if (request.nextUrl.pathname.startsWith('/api/gis/')) {
+    return supabaseResponse
+  }
+
   // Allow access to login page without authentication
   if (request.nextUrl.pathname === '/login') {
     // If already logged in, redirect to home
