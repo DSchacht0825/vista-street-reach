@@ -164,6 +164,7 @@ export const TEAM_MEMBERS = [
   'Khaliah Norman',
   'Mario Moreno',
   'Marsha Duka',
+  'Robert Duvall',
   'Sebastian De La Torre',
   'Vanessa Alvarez',
 ] as const
